@@ -7,6 +7,8 @@ import br.com.elevador.estado.EstadoElevador;
 import br.com.elevador.observador.ObservadorElevador;
 import java.util.ArrayList;
 import java.util.List;
+import br.com.elevador.estado.ElevadorParado;
+import br.com.elevador.estado.EstadoElevador;
 
 // contexto da gaiola , elevador deve ter um estado inicial
 
@@ -15,10 +17,6 @@ public class GaiolaElevador implements RequisitarElevador {
     private int andarAtual;
     private PortaElevador porta;
     private EstadoElevador estadoAtual;
-    private final ElevadorParado estadoParado;
-    private final ElevadorSubindo estadoSubindo;
-    private final ElevadorDescendo estadoDescendo;
-    private final List<ObservadorElevador> observadores;
 
     public GaiolaElevador(int quantidadePavimentos) {
         this.quantidadePavimentos = quantidadePavimentos;
@@ -29,11 +27,11 @@ public class GaiolaElevador implements RequisitarElevador {
         this.estadoDescendo = new ElevadorDescendo();
         this.estadoAtual = estadoParado;
         this.observadores = new ArrayList<>();
-    }
+
 
     public void mudarEstado(EstadoElevador novoEstado) {
         this.estadoAtual = novoEstado;
-        notificarObservadores();
+
     }
 
     @Override
@@ -99,20 +97,6 @@ public class GaiolaElevador implements RequisitarElevador {
         }
     }
 
-    public void adicionarObservador(ObservadorElevador observador) {
-        observadores.add(observador);
-    }
-
-    public void removerObservador(ObservadorElevador observador) {
-        observadores.remove(observador);
-    }
-
-    private void notificarObservadores() {
-        for (ObservadorElevador observador : observadores) {
-            observador.atualizarPainel(this);
-        }
-    }
-
     public int getQuantidadePavimentos() {
         return quantidadePavimentos;
     }
@@ -135,17 +119,5 @@ public class GaiolaElevador implements RequisitarElevador {
 
     public EstadoElevador getEstadoAtual() {
         return estadoAtual;
-    }
-
-    public ElevadorParado getEstadoParado() {
-        return estadoParado;
-    }
-
-    public ElevadorSubindo getEstadoSubindo() {
-        return estadoSubindo;
-    }
-
-    public ElevadorDescendo getEstadoDescendo() {
-        return estadoDescendo;
     }
 }

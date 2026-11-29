@@ -10,12 +10,12 @@ import br.com.elevador.dominio.RegrasElevador;
 public class Main {
     public static void main(String[] args) {
         RegrasElevador regras = RegrasElevador.getInstance();
-        GaiolaElevador gaiola = new GaiolaElevador(10);
 
         PainelNotificador painelNotificador = new PainelNotificador();
-        gaiola.adicionarObservador(painelNotificador);
 
+        GaiolaElevador gaiola = new GaiolaElevador(10, 0, true);
         CentralComandos central = new CentralComandos(regras, gaiola);
+
         PainelComandos painelComandos = new PainelComandos(central);
 
         Usuario usuario = new Usuario("Usuário 1", 1);
