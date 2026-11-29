@@ -5,10 +5,14 @@ import br.com.elevador.dominio.DirecaoElevador;
 import br.com.elevador.dominio.RequisitarElevador;
 
 public class PainelComandos implements RequisitarElevador {
-    private final CentralComandos central;
+    private final RequisitarElevador central;
+
+    public PainelComandos(RequisitarElevador central) {
+        this.central = central;
+    }
 
     public PainelComandos(CentralComandos central) {
-        this.central = central;
+        this((RequisitarElevador) central);
     }
 
     @Override
@@ -21,11 +25,21 @@ public class PainelComandos implements RequisitarElevador {
         central.chamarElevador(andar, direcao);
     }
 
+    @Override
+    public void abrirPorta() {
+        central.abrirPorta();
+    }
+
+    @Override
+    public void fecharPorta() {
+        central.fecharPorta();
+    }
+
     public void solicitarAbrirPorta() {
-        // TODO: delegar à central quando a regra permitir.
+        abrirPorta();
     }
 
     public void solicitarFecharPorta() {
-        // TODO: delegar à central quando a regra permitir.
+        fecharPorta();
     }
 }

@@ -11,19 +11,26 @@ public final class RegrasElevador {
     }
 
     public boolean validarAndar(int andar, int ultimoAndar) {
-        // TODO: validar se o andar está dentro dos limites da gaiola.
-        return false;
+        return andar >= 0 && andar <= ultimoAndar;
     }
 
     public boolean podeAtenderNoSentidoAtual(RequisicaoElevador requisicao,
             int andarAtual,
             DirecaoElevador direcaoAtual) {
-        // TODO: aplicar prioridade por sentido da gaiola.
-        return false;
+        if (requisicao == null) {
+            return false;
+        }
+
+        if (direcaoAtual == DirecaoElevador.SUBINDO) {
+            return requisicao.getAndar() >= andarAtual;
+        }
+        if (direcaoAtual == DirecaoElevador.DESCENDO) {
+            return requisicao.getAndar() <= andarAtual;
+        }
+        return true;
     }
 
     public boolean validarPortaDuranteDeslocamento(boolean portaAberta) {
-        // TODO: impedir deslocamento enquanto a porta estiver aberta.
-        return false;
+        return !portaAberta;
     }
 }

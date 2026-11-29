@@ -1,20 +1,19 @@
 package br.com.elevador.dominio;
 
-import java.util.ArrayList;
-import java.util.List;
-
-import br.com.elevador.estado.EstadoElevador;
 import br.com.elevador.estado.ElevadorDescendo;
 import br.com.elevador.estado.ElevadorParado;
 import br.com.elevador.estado.ElevadorSubindo;
+import br.com.elevador.estado.EstadoElevador;
 import br.com.elevador.observador.ObservadorElevador;
+import java.util.ArrayList;
+import java.util.List;
 
 // contexto da gaiola , elevador deve ter um estado inicial
 
-public class GaiolaElevador {
+public class GaiolaElevador implements RequisitarElevador {
     private final int quantidadePavimentos;
     private int andarAtual;
-    private boolean portaAberta;
+    private PortaElevador porta;
     private EstadoElevador estadoAtual;
     private final ElevadorParado estadoParado;
     private final ElevadorSubindo estadoSubindo;
@@ -24,7 +23,7 @@ public class GaiolaElevador {
     public GaiolaElevador(int quantidadePavimentos) {
         this.quantidadePavimentos = quantidadePavimentos;
         this.andarAtual = 0;
-        this.portaAberta = true;
+        this.porta = PortaElevador.ABERTA;
         this.estadoParado = new ElevadorParado();
         this.estadoSubindo = new ElevadorSubindo();
         this.estadoDescendo = new ElevadorDescendo();
@@ -37,12 +36,55 @@ public class GaiolaElevador {
         notificarObservadores();
     }
 
+    @Override
     public void abrirPorta() {
-        // TODO: abrir a porta somente fora do deslocamento.
+        if (estadoAtual == estadoSubindo || estadoAtual == estadoDescendo) {
+            return;
+        }
+        porta = PortaElevador.ABERTA;
+        notificarObservadores();
     }
 
+    @Override
     public void fecharPorta() {
-        // TODO: fechar a porta antes de iniciar o deslocamento.
+        porta = PortaElevador.FECHADA;
+        notificarObservadores();
+    }
+
+    @Override
+    public void requisitarElevador(int andar) {
+        if (!RegrasElevador.getInstance().validarAndar(andar, quantidadePavimentos - 1)) {
+            return;
+        }
+
+        if (andar == andarAtual) {
+            mudarEstado(estadoParado);
+            abrirPorta();
+            return;
+        }
+
+        fecharPorta();
+        if (andar > andarAtual) {
+            mudarEstado(estadoSubindo);
+            while (andarAtual < andar) {
+                andarAtual++;
+                notificarObservadores();
+            }
+        } else {
+            mudarEstado(estadoDescendo);
+            while (andarAtual > andar) {
+                andarAtual--;
+                notificarObservadores();
+            }
+        }
+
+        mudarEstado(estadoParado);
+        abrirPorta();
+    }
+
+    @Override
+    public void chamarElevador(int andar, DirecaoElevador direcao) {
+        requisitarElevador(andar);
     }
 
     public void subir() {
@@ -79,8 +121,16 @@ public class GaiolaElevador {
         return andarAtual;
     }
 
+    public PortaElevador getPorta() {
+        return porta;
+    }
+
+    public PortaElevador getEstadoPorta() {
+        return porta;
+    }
+
     public boolean isPortaAberta() {
-        return portaAberta;
+        return porta == PortaElevador.ABERTA;
     }
 
     public EstadoElevador getEstadoAtual() {

@@ -18,10 +18,16 @@ public class Main {
         CentralComandos central = new CentralComandos(regras, gaiola);
         PainelComandos painelComandos = new PainelComandos(central);
 
-        Usuario usuario = new Usuario("Usuário 1", painelComandos);
+        Usuario usuario = new Usuario("Usuário 1", 1);
 
         System.out.println("Instâncias iniciais criadas.");
         System.out.println("Gaiola no térreo, porta aberta e elevador parado.");
+        System.out.println("Usuário: " + usuario.getNome() + " (ID " + usuario.getId() + ")");
+
+        usuario.selecionarAndar(3, painelComandos);
+
         System.out.println("Usuário: " + usuario.getNome());
+        System.out.println("Andar atual: " + gaiola.getAndarAtual());
+        System.out.println("Estado da porta: " + gaiola.getPorta());
     }
 }
