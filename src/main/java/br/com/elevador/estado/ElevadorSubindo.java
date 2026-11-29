@@ -6,7 +6,12 @@ public class ElevadorSubindo implements EstadoElevador {
 
     @Override
     public void subir(GaiolaElevador gaiola) {
-        // TODO: fechar a porta e executar o deslocamento para cima.
+        if (gaiola.getAndarAtual() < gaiola.getQuantidadePavimentos() - 1) {
+            System.out.println("Elevador subindo para o próximo andar.");
+        } else {
+            throw new IllegalStateException("O elevador já está no último andar. Não é possível subir.");
+        }
+
     }
 
     @Override

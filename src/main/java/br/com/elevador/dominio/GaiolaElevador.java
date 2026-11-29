@@ -1,13 +1,7 @@
 package br.com.elevador.dominio;
 
-import java.util.ArrayList;
-import java.util.List;
-
-import br.com.elevador.estado.EstadoElevador;
-import br.com.elevador.estado.ElevadorDescendo;
 import br.com.elevador.estado.ElevadorParado;
-import br.com.elevador.estado.ElevadorSubindo;
-import br.com.elevador.observador.ObservadorElevador;
+import br.com.elevador.estado.EstadoElevador;
 
 // contexto da gaiola , elevador deve ter um estado inicial
 
@@ -16,25 +10,17 @@ public class GaiolaElevador {
     private int andarAtual;
     private boolean portaAberta;
     private EstadoElevador estadoAtual;
-    private final ElevadorParado estadoParado;
-    private final ElevadorSubindo estadoSubindo;
-    private final ElevadorDescendo estadoDescendo;
-    private final List<ObservadorElevador> observadores;
 
     public GaiolaElevador(int quantidadePavimentos) {
         this.quantidadePavimentos = quantidadePavimentos;
         this.andarAtual = 0;
         this.portaAberta = true;
-        this.estadoParado = new ElevadorParado();
-        this.estadoSubindo = new ElevadorSubindo();
-        this.estadoDescendo = new ElevadorDescendo();
-        this.estadoAtual = estadoParado;
-        this.observadores = new ArrayList<>();
+        this.estadoAtual = new ElevadorParado();
     }
 
     public void mudarEstado(EstadoElevador novoEstado) {
         this.estadoAtual = novoEstado;
-        notificarObservadores();
+
     }
 
     public void abrirPorta() {
@@ -57,20 +43,6 @@ public class GaiolaElevador {
         }
     }
 
-    public void adicionarObservador(ObservadorElevador observador) {
-        observadores.add(observador);
-    }
-
-    public void removerObservador(ObservadorElevador observador) {
-        observadores.remove(observador);
-    }
-
-    private void notificarObservadores() {
-        for (ObservadorElevador observador : observadores) {
-            observador.atualizarPainel(this);
-        }
-    }
-
     public int getQuantidadePavimentos() {
         return quantidadePavimentos;
     }
@@ -85,17 +57,5 @@ public class GaiolaElevador {
 
     public EstadoElevador getEstadoAtual() {
         return estadoAtual;
-    }
-
-    public ElevadorParado getEstadoParado() {
-        return estadoParado;
-    }
-
-    public ElevadorSubindo getEstadoSubindo() {
-        return estadoSubindo;
-    }
-
-    public ElevadorDescendo getEstadoDescendo() {
-        return estadoDescendo;
     }
 }
