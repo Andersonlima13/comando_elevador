@@ -14,6 +14,7 @@ public class Main {
         PainelNotificador painelNotificador = new PainelNotificador();
 
         GaiolaElevador gaiola = new GaiolaElevador(10, 0, true);
+        gaiola.adicionarObservador(painelNotificador);
         CentralComandos central = new CentralComandos(regras, gaiola);
 
         PainelComandos painelComandos = new PainelComandos(central);
