@@ -5,12 +5,19 @@ import java.util.List;
 
 public class CentralComandos implements RequisitarElevador {
     private final RegrasElevador regras;
-    private final GaiolaElevador gaiola;
-    private final RequisitarElevador servicoReal;
+    private RequisitarElevador servicoReal;
+    private GaiolaElevador gaiola;
     private final List<RequisicaoElevador> requisicoes;
     private final List<String> historicoInteracoes;
 
+    public CentralComandos(RegrasElevador regras) {
+        this(regras, null);
+    }
+
     public CentralComandos(RegrasElevador regras, RequisitarElevador servicoReal) {
+        if (regras == null) {
+            throw new IllegalArgumentException("RegrasElevador não pode ser nula.");
+        }
         this.regras = regras;
         this.servicoReal = servicoReal;
         this.gaiola = servicoReal instanceof GaiolaElevador
@@ -20,51 +27,76 @@ public class CentralComandos implements RequisitarElevador {
         this.historicoInteracoes = new ArrayList<>();
     }
 
-    @Override
-    public void requisitarElevador(int andar) {
-        registrarEscolhaDireta(andar);
-
-        if (gaiola == null || !regras.validarAndar(andar, gaiola.getQuantidadePavimentos() - 1)) {
-            return;
+    private synchronized GaiolaElevador obterOuCriarGaiola() {
+        if (gaiola != null) {
+            return gaiola;
         }
 
-        servicoReal.requisitarElevador(andar);
-        requisicoes.removeIf(item -> item.getAndar() == andar);
+        GaiolaElevador novaGaiola = new GaiolaElevador(
+                RegrasElevador.NUMERO_PAVIMENTOS_PADRAO);
+        this.gaiola = novaGaiola;
+        this.servicoReal = novaGaiola;
+        historicoInteracoes.add("Cache miss: GaiolaElevador instanciada no proxy.");
+        return novaGaiola;
+    }
+
+    public boolean temGaiolaInstanciada() {
+        return gaiola != null;
     }
 
     @Override
-    public void chamarElevador(int andar, DirecaoElevador direcao) {
-        registrarChamadaExterna(andar, direcao);
+    public synchronized void requisitarElevador(int andar) {
+        requisitarElevador(null, andar);
+    }
 
-        if (gaiola == null || !regras.validarAndar(andar, gaiola.getQuantidadePavimentos() - 1)) {
-            return;
-        }
+    public synchronized void requisitarElevador(String nomeUsuario, int andar) {
+        registrarEscolhaDireta(nomeUsuario, andar);
+        processarFilaPendente();
+    }
 
-        servicoReal.chamarElevador(andar, direcao);
-        requisicoes.removeIf(item -> item.getAndar() == andar);
+    @Override
+    public synchronized void chamarElevador(int andar, DirecaoElevador direcao) {
+        chamarElevador(null, andar, direcao);
+    }
+
+    public synchronized void chamarElevador(String nomeUsuario, int andar,
+                                              DirecaoElevador direcao) {
+        registrarChamadaExterna(nomeUsuario, andar, direcao);
+        processarFilaPendente();
     }
 
     public boolean registrarEscolhaDireta(int andar) {
-        return registrarRequisicao(andar, DirecaoElevador.PARADO, "Escolha direta de andar");
+        return registrarEscolhaDireta(null, andar);
+    }
+
+    public boolean registrarEscolhaDireta(String nomeUsuario, int andar) {
+        return registrarRequisicao(nomeUsuario, andar, DirecaoElevador.PARADO,
+                "Escolha direta de andar");
     }
 
     public boolean registrarChamadaExterna(int andar, DirecaoElevador direcao) {
+        return registrarChamadaExterna(null, andar, direcao);
+    }
+
+    public boolean registrarChamadaExterna(String nomeUsuario, int andar,
+                                           DirecaoElevador direcao) {
         if (direcao == null || direcao == DirecaoElevador.PARADO) {
             historicoInteracoes.add("Chamada externa inválida para andar " + andar
                     + " (direção ausente).");
             return false;
         }
 
-        return registrarRequisicao(andar, direcao, "Chamada externa");
+        return registrarRequisicao(nomeUsuario, andar, direcao, "Chamada externa");
     }
 
-    private boolean registrarRequisicao(int andar, DirecaoElevador direcao, String origem) {
-        if (gaiola == null) {
-            historicoInteracoes.add(origem + ": serviço real indisponível.");
-            return false;
+    private boolean registrarRequisicao(String nomeUsuario, int andar,
+                                        DirecaoElevador direcao, String origem) {
+        GaiolaElevador instancia = gaiola;
+        if (instancia == null) {
+            instancia = obterOuCriarGaiola();
         }
 
-        int ultimoAndar = gaiola.getQuantidadePavimentos() - 1;
+        int ultimoAndar = instancia.getQuantidadePavimentos() - 1;
         if (!regras.validarAndar(andar, ultimoAndar)) {
             historicoInteracoes.add(origem + ": andar " + andar
                     + " rejeitado (fora do intervalo 0-" + ultimoAndar + ").");
@@ -77,8 +109,9 @@ public class CentralComandos implements RequisitarElevador {
             return false;
         }
 
-        requisicoes.add(new RequisicaoElevador(andar, direcao));
-        historicoInteracoes.add(origem + ": andar " + andar
+        requisicoes.add(new RequisicaoElevador(andar, direcao, nomeUsuario));
+        String usuario = nomeUsuario == null ? "Usuário" : nomeUsuario;
+        historicoInteracoes.add(usuario + " - " + origem + ": andar " + andar
                 + " registrado com direção " + direcao + ".");
         return true;
     }
@@ -92,14 +125,47 @@ public class CentralComandos implements RequisitarElevador {
         return false;
     }
 
-    @Override
-    public void abrirPorta() {
-        servicoReal.abrirPorta();
+    public synchronized void processarFilaPendente() {
+        if (gaiola == null || servicoReal == null || requisicoes.isEmpty()) {
+            return;
+        }
+
+        if (gaiola.getEstadoAtual() != gaiola.getEstadoParado()) {
+            historicoInteracoes.add("Cache hit: requisição mantida na fila enquanto o elevador está ativo.");
+            return;
+        }
+
+        RequisicaoElevador requisicao = requisicoes.remove(0);
+        if (requisicao.getDirecao() == DirecaoElevador.PARADO) {
+            servicoReal.requisitarElevador(requisicao.getAndar());
+        } else {
+            servicoReal.chamarElevador(requisicao.getAndar(), requisicao.getDirecao());
+        }
+        historicoInteracoes.add("Solicitação atendida: " + requisicao.toString() + ".");
+
+        while (!requisicoes.isEmpty() && gaiola.getEstadoAtual() == gaiola.getEstadoParado()) {
+            RequisicaoElevador proxima = requisicoes.remove(0);
+            if (proxima.getDirecao() == DirecaoElevador.PARADO) {
+                servicoReal.requisitarElevador(proxima.getAndar());
+            } else {
+                servicoReal.chamarElevador(proxima.getAndar(), proxima.getDirecao());
+            }
+            historicoInteracoes.add("Solicitação atendida: " + proxima.toString() + ".");
+        }
     }
 
     @Override
-    public void fecharPorta() {
-        servicoReal.fecharPorta();
+    public synchronized void abrirPorta() {
+        if (servicoReal != null) {
+            servicoReal.abrirPorta();
+        }
+    }
+
+    @Override
+    public synchronized void fecharPorta() {
+        if (servicoReal != null) {
+            servicoReal.fecharPorta();
+        }
     }
 
     public RegrasElevador getRegras() {

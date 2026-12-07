@@ -43,4 +43,17 @@ src/main/java/br/com/elevador/
 - **Observer:** `GaiolaElevador` notifica `ObservadorElevador`.
 - **Proxy:** `PainelComandos` intermediando o acesso à `CentralComandos`.
 
-Os métodos marcados com `TODO` serão implementados nas próximas etapas.
+## Proxy cache da CentralComandos
+
+Na primeira requisição, a central verifica a instância da gaiola. Caso não exista, cria
+`GaiolaElevador` de forma lazy e atende a requisição. Nas próximas requisições, a central
+mantém a instância em cache e adiciona o usuário, o andar e a direção do pedido à fila.
+O usuário não cancela uma solicitação aceita e o fluxo continua sendo:
+
+```text
+Usuario -> PainelComandos -> CentralComandos -> RequisitarElevador -> GaiolaElevador
+```
+
+## Execução
+
+Compile e execute a classe `br.com.elevador.app.Main` usando o diretório `src/main/java`.

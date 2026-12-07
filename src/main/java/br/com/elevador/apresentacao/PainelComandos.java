@@ -10,12 +10,12 @@ public class PainelComandos {
         this.central = central;
     }
 
-    public void escolherAndarDiretamente(int andar) {
-        central.requisitarElevador(andar);
+    public void escolherAndarDiretamente(Usuario usuario, int andar) {
+        central.requisitarElevador(usuario.getNome(), andar);
     }
 
-    public void chamarElevador(int andar, DirecaoElevador direcao) {
-        central.chamarElevador(andar, direcao);
+    public void chamarElevador(Usuario usuario, int andar, DirecaoElevador direcao) {
+        central.chamarElevador(usuario.getNome(), andar, direcao);
     }
 
     public void abrirPorta() {
