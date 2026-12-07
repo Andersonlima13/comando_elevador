@@ -21,23 +21,39 @@ public class PainelComandos implements RequisitarElevador {
         central.chamarElevador(andar, direcao);
     }
 
-    public void solicitarAbrirPorta() {
-        // TODO: delegar à central quando a regra permitir.
+    @Override
+    public void abrirPorta() {
+        central.abrirPorta();
     }
 
-    public void solicitarFecharPorta() {
-        // TODO: delegar à central quando a regra permitir.
+    @Override
+    public void fecharPorta() {
+        central.fecharPorta();
     }
 
     public boolean escolherAndarDiretamente(int andar) {
-        return central.registrarEscolhaDireta(andar);
+        central.requisitarElevador(andar);
+        return central.getRequisicoes().stream()
+                .noneMatch(requisicao -> requisicao.getAndar() == andar);
     }
 
     public boolean chamarParaSubir(int andar) {
-        return central.registrarChamadaExterna(andar, DirecaoElevador.SUBINDO);
+        central.chamarElevador(andar, DirecaoElevador.SUBINDO);
+        return central.getRequisicoes().stream()
+                .noneMatch(requisicao -> requisicao.getAndar() == andar);
     }
 
     public boolean chamarParaDescer(int andar) {
-        return central.registrarChamadaExterna(andar, DirecaoElevador.DESCENDO);
+        central.chamarElevador(andar, DirecaoElevador.DESCENDO);
+        return central.getRequisicoes().stream()
+                .noneMatch(requisicao -> requisicao.getAndar() == andar);
+    }
+
+    public void solicitarAbrirPorta() {
+        central.abrirPorta();
+    }
+
+    public void solicitarFecharPorta() {
+        central.fecharPorta();
     }
 }

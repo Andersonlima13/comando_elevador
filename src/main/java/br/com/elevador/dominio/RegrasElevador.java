@@ -21,15 +21,12 @@ public final class RegrasElevador {
             return false;
         }
 
-        int andarSolicitado = requisicao.getAndar();
         if (direcaoAtual == DirecaoElevador.SUBINDO) {
-            return andarSolicitado >= andarAtual;
+            return requisicao.getAndar() >= andarAtual;
         }
-
         if (direcaoAtual == DirecaoElevador.DESCENDO) {
-            return andarSolicitado <= andarAtual;
+            return requisicao.getAndar() <= andarAtual;
         }
-
         return true;
     }
 
@@ -37,17 +34,18 @@ public final class RegrasElevador {
         return !portaAberta;
     }
 
-    // Requisito 5: elevador parado deve manter porta aberta.
+    // Requisito 5: elevador parado mantém porta aberta.
     public boolean portaDeveFicarAbertaQuandoParado(DirecaoElevador estadoAtual) {
         return estadoAtual == DirecaoElevador.PARADO;
     }
 
-    // Requisito 7: ao iniciar subida/descida, porta deve fechar.
+    // Requisito 7: iniciar subida ou descida exige porta fechada.
     public boolean portaDeveFecharAoIniciarDeslocamento(DirecaoElevador estadoAtual) {
-        return estadoAtual == DirecaoElevador.SUBINDO || estadoAtual == DirecaoElevador.DESCENDO;
+        return estadoAtual == DirecaoElevador.SUBINDO
+                || estadoAtual == DirecaoElevador.DESCENDO;
     }
 
-    // Requisito 8: ciclo automatico da porta no deslocamento e chegada ao destino.
+    // Requisito 8: ao chegar ao destino, a porta deve abrir automaticamente.
     public boolean portaDeveAbrirAoChegarNoDestino(int andarAtual, int andarDestino) {
         return andarAtual == andarDestino;
     }
