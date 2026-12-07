@@ -28,4 +28,16 @@ public class PainelComandos implements RequisitarElevador {
     public void solicitarFecharPorta() {
         // TODO: delegar à central quando a regra permitir.
     }
+
+    public boolean escolherAndarDiretamente(int andar) {
+        return central.registrarEscolhaDireta(andar);
+    }
+
+    public boolean chamarParaSubir(int andar) {
+        return central.registrarChamadaExterna(andar, DirecaoElevador.SUBINDO);
+    }
+
+    public boolean chamarParaDescer(int andar) {
+        return central.registrarChamadaExterna(andar, DirecaoElevador.DESCENDO);
+    }
 }

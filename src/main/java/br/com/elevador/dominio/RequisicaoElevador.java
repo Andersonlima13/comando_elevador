@@ -16,4 +16,9 @@ public class RequisicaoElevador {
     public DirecaoElevador getDirecao() {
         return direcao;
     }
+
+    @Override
+    public String toString() {
+        return "andar=" + andar + ", direcao=" + direcao;
+    }
 }

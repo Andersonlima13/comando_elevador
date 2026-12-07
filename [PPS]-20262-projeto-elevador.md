@@ -1,7 +1,3 @@
-**Curso:** Sistemas para Internet  
-**Disciplina:** Padrões de Projeto de Software   
-**Período:** 5º  
-**Professor:** Alex Sandro da Cunha Rêgo
 
 ### **Central de Comando de Elevador**
 
@@ -9,16 +5,7 @@
 
 **Equipes:** 
 
-|  | Equipe | Data |
-| :---- | :---- | :---- |
-| 1 | Cauê, Melquisedeque e Ludmila | 11/12 \- 15h30 |
-| 2 | Vinicius, Laura e Luana | 11/12 \- 15h55 |
-| 3 | Ian, Artur e Davi | 11/12 \- 16h20 |
-| 4 | Caio, Luis Eduardo e Igor | 14/12 \- 13h |
-| 5 | Erick, Caio Maya e Messias | 11/12 \- 17h10 |
-| 6 | Victor, Rogerio e Esdras | 14/12 \- 13h30 |
-| 7 | Anderson | 11/12 \- 16h45 |
-| 8 | Ana Ritha | 14/12 \- 14h |
+
 
 **I – Introdução:** 
 

@@ -12,9 +12,13 @@ public class GaiolaElevador {
     private EstadoElevador estadoAtual;
 
     public GaiolaElevador(int quantidadePavimentos) {
+        this(quantidadePavimentos, 0, true);
+    }
+
+    public GaiolaElevador(int quantidadePavimentos, int andarAtual, boolean portaAberta) {
         this.quantidadePavimentos = quantidadePavimentos;
-        this.andarAtual = 0;
-        this.portaAberta = true;
+        this.andarAtual = Math.max(0, Math.min(andarAtual, quantidadePavimentos - 1));
+        this.portaAberta = portaAberta;
         this.estadoAtual = new ElevadorParado();
     }
 
@@ -24,11 +28,11 @@ public class GaiolaElevador {
     }
 
     public void abrirPorta() {
-        // TODO: abrir a porta somente fora do deslocamento.
+        this.portaAberta = true;
     }
 
     public void fecharPorta() {
-        // TODO: fechar a porta antes de iniciar o deslocamento.
+        this.portaAberta = false;
     }
 
     public void subir() {
@@ -49,6 +53,10 @@ public class GaiolaElevador {
 
     public int getAndarAtual() {
         return andarAtual;
+    }
+
+    public void setAndarAtual(int andarAtual) {
+        this.andarAtual = Math.max(0, Math.min(andarAtual, quantidadePavimentos - 1));
     }
 
     public boolean isPortaAberta() {
