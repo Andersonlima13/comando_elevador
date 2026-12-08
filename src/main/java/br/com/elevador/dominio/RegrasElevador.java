@@ -1,9 +1,13 @@
 package br.com.elevador.dominio;
 
+import java.util.List;
+
 public final class RegrasElevador {
     private static final RegrasElevador INSTANCE = new RegrasElevador();
+    private MecanismoElevador mecanismoElevador;
 
     private RegrasElevador() {
+        this.mecanismoElevador = new MecanismoSubidaPrimeiro();
     }
 
     public static RegrasElevador getInstance() {
@@ -75,5 +79,35 @@ public final class RegrasElevador {
     // Requisito 8: ao chegar ao destino, a porta deve abrir automaticamente.
     public boolean portaDeveAbrirAoChegarNoDestino(int andarAtual, int andarDestino) {
         return andarAtual == andarDestino;
+    }
+
+    public synchronized void configurarMecanismoElevador(MecanismoElevador novoMecanismo) {
+        if (novoMecanismo == null) {
+            throw new IllegalArgumentException("MecanismoElevador não pode ser nulo.");
+        }
+        this.mecanismoElevador = novoMecanismo;
+    }
+
+    public MecanismoElevador getMecanismoElevador() {
+        return mecanismoElevador;
+    }
+
+    public DirecaoElevador definirSentidoInicial(int andarAtual, int andarDestino) {
+        return mecanismoElevador.definirSentidoInicial(andarAtual, andarDestino);
+    }
+
+    public RequisicaoElevador selecionarProximaRequisicao(
+            List<RequisicaoElevador> requisicoes,
+            int andarAtual,
+            DirecaoElevador sentidoAtual) {
+        return mecanismoElevador.selecionarProximaRequisicao(
+                requisicoes, andarAtual, sentidoAtual);
+    }
+
+    public boolean deveInverterSentido(List<RequisicaoElevador> requisicoes,
+                                       int andarAtual,
+                                       DirecaoElevador sentidoAtual) {
+        return mecanismoElevador.deveInverterSentido(
+                requisicoes, andarAtual, sentidoAtual);
     }
 }
