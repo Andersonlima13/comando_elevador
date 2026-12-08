@@ -3,6 +3,8 @@ package br.com.elevador.apresentacao;
 import br.com.elevador.dominio.CentralComandos;
 import br.com.elevador.dominio.GaiolaElevador;
 import br.com.elevador.dominio.RequisicaoElevador;
+import br.com.elevador.estado.ElevadorDescendo;
+import br.com.elevador.estado.ElevadorSubindo;
 import br.com.elevador.observador.ObservadorElevador;
 import java.util.ArrayList;
 import java.util.List;
@@ -12,6 +14,7 @@ public class PainelNotificador implements ObservadorElevador {
     private int andarAtual;
     private String estadoAtual;
     private String portaAtual;
+    private String direcaoMovimento;
     private List<RequisicaoElevador> fila;
 
     public PainelNotificador() {
@@ -32,6 +35,13 @@ public class PainelNotificador implements ObservadorElevador {
         andarAtual = gaiola.getAndarAtual();
         estadoAtual = gaiola.getEstadoAtual().getClass().getSimpleName();
         portaAtual = gaiola.getPorta().name();
+        if (gaiola.getEstadoAtual() instanceof ElevadorSubindo) {
+            direcaoMovimento = "SUBINDO";
+        } else if (gaiola.getEstadoAtual() instanceof ElevadorDescendo) {
+            direcaoMovimento = "DESCENDO";
+        } else {
+            direcaoMovimento = "PARADO";
+        }
         fila = central == null
                 ? new ArrayList<>()
                 : central.getRequisicoes();
@@ -49,6 +59,10 @@ public class PainelNotificador implements ObservadorElevador {
         return portaAtual;
     }
 
+    public String getDirecaoMovimento() {
+        return direcaoMovimento;
+    }
+
     public List<RequisicaoElevador> getFila() {
         return new ArrayList<>(fila);
     }
@@ -58,6 +72,7 @@ public class PainelNotificador implements ObservadorElevador {
         return "andar=" + andarAtual
                 + ", estado=" + estadoAtual
                 + ", porta=" + portaAtual
+                + ", direcao=" + direcaoMovimento
                 + ", fila=" + fila;
     }
 }

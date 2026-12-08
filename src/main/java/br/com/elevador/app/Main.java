@@ -21,7 +21,7 @@ public class Main {
         observadorPainel.adicionarSubscriber(painelNotificador);
         gaiola.adicionarObservador(observadorPainel);
 
-        PainelComandos painelComandos = new PainelComandos(central);
+        PainelComandos painelComandos = new PainelComandos(central, painelNotificador);
 
         Usuario usuario1 = new Usuario(1, "Usuário 1");
         Usuario usuario2 = new Usuario(2, "Usuário 2");
@@ -32,8 +32,10 @@ public class Main {
         System.out.println("Usuário ID: " + usuario1.getId());
         System.out.println("Usuário: " + usuario1.getNome());
         System.out.println("Instância cacheada: " + central.temGaiolaInstanciada());
-        System.out.println("Andar atual: " + gaiola.getAndarAtual());
-        System.out.println("Estado da porta: " + gaiola.getPorta());
+        System.out.println("Andar atual: " + painelComandos.getAndarAtual());
+        System.out.println("Estado: " + painelComandos.getEstadoAtual());
+        System.out.println("Direção: " + painelComandos.getDirecaoMovimento());
+        System.out.println("Estado da porta: " + painelComandos.getPortaAtual());
 
         System.out.println("--- Histórico de interações no proxy/central ---");
         for (String evento : central.getHistoricoInteracoes()) {
