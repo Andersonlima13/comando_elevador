@@ -7,6 +7,7 @@ import br.com.elevador.dominio.CentralComandos;
 import br.com.elevador.dominio.DirecaoElevador;
 import br.com.elevador.dominio.GaiolaElevador;
 import br.com.elevador.dominio.RegrasElevador;
+import br.com.elevador.observador.ObservadorPainel;
 
 public class Main {
     public static void main(String[] args) {
@@ -14,41 +15,17 @@ public class Main {
 
         GaiolaElevador gaiola = new GaiolaElevador(10);
         CentralComandos central = new CentralComandos(regras, gaiola);
-        PainelComandos painelComandos = new PainelComandos(central);
+        PainelNotificador painelNotificador = new PainelNotificador();
+        ObservadorPainel observadorPainel = new ObservadorPainel();
+        PainelComandos painelComandos = new PainelComandos(
+                central, observadorPainel, painelNotificador);
+        gaiola.adicionarObservador(painelComandos);
+
         Usuario usuario1 = new Usuario(1, "Usuário 1");
         Usuario usuario2 = new Usuario(2, "Usuário 2");
 
-        painelComandos.escolherAndarDiretamente(usuario1, 5);
-
-        PainelNotificador painelNotificador = new PainelNotificador();
-        gaiola.adicionarObservador(painelNotificador);
-
         painelComandos.escolherAndarDiretamente(usuario2, 7);
         painelComandos.chamarElevador(usuario1, 6, DirecaoElevador.DESCENDO);
-
-        try {
-            painelComandos.escolherAndarDiretamente(usuario1, 10);
-        } catch (IllegalArgumentException erro) {
-            System.out.println("Erro esperado: " + erro.getMessage());
-        }
-
-        try {
-            painelComandos.escolherAndarDiretamente(usuario1, -1);
-        } catch (IllegalArgumentException erro) {
-            System.out.println("Erro esperado: " + erro.getMessage());
-        }
-
-        try {
-            new GaiolaElevador(null);
-        } catch (IllegalArgumentException erro) {
-            System.out.println("Erro esperado: " + erro.getMessage());
-        }
-
-        try {
-            new GaiolaElevador(0);
-        } catch (IllegalArgumentException erro) {
-            System.out.println("Erro esperado: " + erro.getMessage());
-        }
 
         System.out.println("Usuário ID: " + usuario1.getId());
         System.out.println("Usuário: " + usuario1.getNome());
@@ -63,5 +40,8 @@ public class Main {
 
         System.out.println("--- Fila restante ---");
         System.out.println(central.getRequisicoes());
+
+        painelComandos.atualizarPainel(gaiola);
+        System.out.println("Painel: " + painelComandos.getPainelNotificador());
     }
 }
