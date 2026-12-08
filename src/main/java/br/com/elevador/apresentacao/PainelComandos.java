@@ -3,13 +3,19 @@ package br.com.elevador.apresentacao;
 import br.com.elevador.dominio.CentralComandos;
 import br.com.elevador.dominio.DirecaoElevador;
 import br.com.elevador.dominio.RequisicaoElevador;
+import java.util.ArrayList;
 import java.util.List;
 
 public class PainelComandos {
     private final CentralComandos central;
     private final PainelNotificador painelNotificador;
+    private final List<RequisicaoElevador> requisicoes;
 
     public PainelComandos(CentralComandos central, PainelNotificador painelNotificador) {
+        this(central, painelNotificador, null);
+    }
+
+    public PainelComandos(CentralComandos central, PainelNotificador painelNotificador, Integer andarAtual) {
         if (central == null) {
             throw new IllegalArgumentException("CentralComandos não pode ser nula.");
         }
@@ -18,14 +24,54 @@ public class PainelComandos {
         }
         this.central = central;
         this.painelNotificador = painelNotificador;
+        this.requisicoes = new ArrayList<>();
+        if (andarAtual != null) {
+            painelNotificador.atualizarAndarAtual(andarAtual);
+        }
     }
 
     public void escolherAndarDiretamente(Usuario usuario, int andar) {
-        central.requisitarElevador(usuario.getNome(), andar);
+        escolherAndarDiretamente(usuario,
+                usuario == null ? painelNotificador.getAndarAtual() : usuario.getAndarAtual(),
+                andar);
+    }
+
+    public void escolherAndarDiretamente(Usuario usuario,
+                                         int andarAtual,
+                                         int andarDesejado) {
+        RequisicaoElevador requisicao = new RequisicaoElevador(
+                central.getGaiola(),
+                usuario == null ? null : usuario.getNome(),
+                andarAtual,
+                andarDesejado,
+                DirecaoElevador.PARADO);
+
+        if (central.registrarRequisicaoElevador(requisicao)) {
+            requisicoes.add(requisicao);
+        }
     }
 
     public void chamarElevador(Usuario usuario, int andar, DirecaoElevador direcao) {
-        central.chamarElevador(usuario.getNome(), andar, direcao);
+        chamarElevador(usuario,
+                usuario == null ? painelNotificador.getAndarAtual() : usuario.getAndarAtual(),
+                andar,
+                direcao);
+    }
+
+    public void chamarElevador(Usuario usuario,
+                               int andarAtual,
+                               int andarDesejado,
+                               DirecaoElevador direcao) {
+        RequisicaoElevador requisicao = new RequisicaoElevador(
+                central.getGaiola(),
+                usuario == null ? null : usuario.getNome(),
+                andarAtual,
+                andarDesejado,
+                direcao);
+
+        if (central.registrarRequisicaoElevador(requisicao)) {
+            requisicoes.add(requisicao);
+        }
     }
 
     public void abrirPorta() {
@@ -53,7 +99,7 @@ public class PainelComandos {
     }
 
     public List<RequisicaoElevador> getFila() {
-        return painelNotificador.getFila();
+        return new ArrayList<>(requisicoes);
     }
 
     public PainelNotificador getPainelNotificador() {

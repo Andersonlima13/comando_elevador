@@ -9,6 +9,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 
+// proxima classe a ser mechida -- implementar os observadores aqui talvez nao seja necessario
+// assim como os estados de um elevador
+
 public abstract class GaiolaElevador implements EstadoElevador {
     protected final int quantidadePavimentos;
     protected int andarAtual;

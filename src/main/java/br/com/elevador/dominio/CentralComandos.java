@@ -19,7 +19,7 @@ public class CentralComandos implements RequisitarElevador {
 
         this.regras = regras;
         
-        this.servicoReal = new RequisicaoElevador(gaiola);
+        this.servicoReal = new ServicoElevador(gaiola);
         this.requisicoes = new ArrayList<>();
         this.historicoInteracoes = new ArrayList<>();
     }
@@ -89,7 +89,8 @@ public class CentralComandos implements RequisitarElevador {
             return false;
         }
 
-        requisicoes.add(new RequisicaoElevador(andar, direcao, nomeUsuario));
+        requisicoes.add(new RequisicaoElevador(
+                gaiola, nomeUsuario, gaiola.getAndarAtual(), andar, direcao));
         String usuario = nomeUsuario == null ? "Usuário" : nomeUsuario;
         historicoInteracoes.add(usuario + " - " + origem + ": andar " + andar
                 + " registrado com direção " + direcao + ".");
@@ -168,5 +169,27 @@ public class CentralComandos implements RequisitarElevador {
 
     public List<String> getHistoricoInteracoes() {
         return new ArrayList<>(historicoInteracoes);
+    }
+
+    public synchronized boolean registrarRequisicaoElevador(RequisicaoElevador requisicao) {
+        if (requisicao == null) {
+            historicoInteracoes.add("Requisição inválida: objeto nulo.");
+            return false;
+        }
+
+        int ultimoAndar = gaiola.getQuantidadePavimentos() - 1;
+        if (!regras.validarAndar(requisicao.getAndarDesejado(), ultimoAndar)) {
+            historicoInteracoes.add("Requisição " + requisicao.getId()
+                    + ": andar " + requisicao.getAndarDesejado()
+                    + " rejeitado (fora do intervalo 0-" + ultimoAndar + ").");
+            return false;
+        }
+
+        requisicoes.add(requisicao);
+        historicoInteracoes.add("Requisição " + requisicao.getId()
+                + " registrada para " + requisicao.getNomeUsuario()
+                + " no andar " + requisicao.getAndarDesejado() + ".");
+        processarFilaPendente();
+        return true;
     }
 }

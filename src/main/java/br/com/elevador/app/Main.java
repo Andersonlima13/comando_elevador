@@ -23,8 +23,8 @@ public class Main {
 
         PainelComandos painelComandos = new PainelComandos(central, painelNotificador);
 
-        Usuario usuario1 = new Usuario(1, "Usuário 1");
-        Usuario usuario2 = new Usuario(2, "Usuário 2");
+        Usuario usuario1 = new Usuario(1, "Usuário 1", 0);
+        Usuario usuario2 = new Usuario(2, "Usuário 2", 0);
 
         painelComandos.escolherAndarDiretamente(usuario2, 7);
         painelComandos.chamarElevador(usuario1, 6, DirecaoElevador.DESCENDO);

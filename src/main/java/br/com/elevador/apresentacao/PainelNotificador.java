@@ -47,6 +47,12 @@ public class PainelNotificador implements ObservadorElevador {
                 : central.getRequisicoes();
     }
 
+    public void atualizarAndarAtual(Integer andarAtual) {
+        if (andarAtual != null) {
+            this.andarAtual = andarAtual;
+        }
+    }
+
     public int getAndarAtual() {
         return andarAtual;
     }
