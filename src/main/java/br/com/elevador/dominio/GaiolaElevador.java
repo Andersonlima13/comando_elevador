@@ -4,9 +4,7 @@ import br.com.elevador.estado.ElevadorDescendo;
 import br.com.elevador.estado.ElevadorParado;
 import br.com.elevador.estado.ElevadorSubindo;
 import br.com.elevador.estado.EstadoElevador;
-import br.com.elevador.observador.ObservadorElevador;
-import java.util.ArrayList;
-import java.util.List;
+
 
 public class GaiolaElevador implements EstadoElevador {
     private final int quantidadePavimentos;
@@ -17,7 +15,6 @@ public class GaiolaElevador implements EstadoElevador {
     private final ElevadorParado estadoParado;
     private final ElevadorSubindo estadoSubindo;
     private final ElevadorDescendo estadoDescendo;
-    private final List<ObservadorElevador> observadores;
 
     public GaiolaElevador(Integer quantidadePavimentos) {
         RegrasElevador regras = RegrasElevador.getInstance();
@@ -32,7 +29,6 @@ public class GaiolaElevador implements EstadoElevador {
         this.estadoSubindo = new ElevadorSubindo();
         this.estadoDescendo = new ElevadorDescendo();
         this.estadoAtual = estadoParado;
-        this.observadores = new ArrayList<>();
     }
 
     public void mudarEstado(EstadoElevador novoEstado) {
@@ -40,7 +36,7 @@ public class GaiolaElevador implements EstadoElevador {
             throw new IllegalArgumentException("O novo estado não pode ser nulo.");
         }
         this.estadoAtual = novoEstado;
-        notificarObservadores();
+    
     }
 
     @Override
@@ -70,7 +66,7 @@ public class GaiolaElevador implements EstadoElevador {
         if (gaiola != this) {
             throw new IllegalArgumentException("A ação deve ser executada pela própria gaiola.");
         }
-        notificarObservadores();
+        
     }
 
     public void setPorta(PortaElevador novaPorta) {
@@ -82,7 +78,7 @@ public class GaiolaElevador implements EstadoElevador {
             return;
         }
         porta = novaPorta;
-        notificarObservadores();
+      
     }
 
     public void setAndarAtual(int andar) {
@@ -90,24 +86,10 @@ public class GaiolaElevador implements EstadoElevador {
             return;
         }
         andarAtual = andar;
-        notificarObservadores();
+     
     }
 
-    public void adicionarObservador(ObservadorElevador observador) {
-        if (observador != null) {
-            observadores.add(observador);
-        }
-    }
 
-    public void removerObservador(ObservadorElevador observador) {
-        observadores.remove(observador);
-    }
-
-    private void notificarObservadores() {
-        for (ObservadorElevador observador : observadores) {
-            observador.atualizarPainel(this);
-        }
-    }
 
     public int getQuantidadePavimentos() {
         return quantidadePavimentos;
