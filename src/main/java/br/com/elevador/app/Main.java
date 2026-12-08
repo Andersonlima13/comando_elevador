@@ -12,7 +12,7 @@ public class Main {
     public static void main(String[] args) {
         RegrasElevador regras = RegrasElevador.getInstance();
 
-        GaiolaElevador gaiola = new GaiolaElevador(10, 0, true);
+        GaiolaElevador gaiola = new GaiolaElevador();
         PainelNotificador painelNotificador = new PainelNotificador();
         gaiola.adicionarObservador(painelNotificador);
 

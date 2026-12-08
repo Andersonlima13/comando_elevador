@@ -20,19 +20,21 @@ public class GaiolaElevador implements RequisitarElevador {
     private final ElevadorDescendo estadoDescendo;
     private final List<ObservadorElevador> observadores;
 
+    public GaiolaElevador() {
+        this(RegrasElevador.NUMERO_PAVIMENTOS_PADRAO, 0, true);
+    }
+
     public GaiolaElevador(int quantidadePavimentos) {
         this(quantidadePavimentos, 0, true);
     }
 
     public GaiolaElevador(int quantidadePavimentos, int andarInicial, boolean portaInicialAberta) {
-        if (quantidadePavimentos < 1) {
-            throw new IllegalArgumentException("A quantidade de pavimentos deve ser maior que zero.");
-        }
-        if (andarInicial < 0 || andarInicial >= quantidadePavimentos) {
-            throw new IllegalArgumentException("Andar inicial fora dos limites da gaiola.");
-        }
+        RegrasElevador regras = RegrasElevador.getInstance();
+        regras.validarQuantidadePavimentos(quantidadePavimentos);
 
-        this.quantidadePavimentos = quantidadePavimentos;
+        this.quantidadePavimentos = RegrasElevador.NUMERO_PAVIMENTOS_PADRAO + 1;
+        regras.validarAndar(andarInicial, this.quantidadePavimentos - 1);
+
         this.andarAtual = andarInicial;
         this.porta = portaInicialAberta ? PortaElevador.ABERTA : PortaElevador.FECHADA;
         this.estadoParado = new ElevadorParado();
