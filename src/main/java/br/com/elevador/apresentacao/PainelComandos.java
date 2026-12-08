@@ -2,21 +2,12 @@ package br.com.elevador.apresentacao;
 
 import br.com.elevador.dominio.CentralComandos;
 import br.com.elevador.dominio.DirecaoElevador;
-import br.com.elevador.dominio.GaiolaElevador;
-import br.com.elevador.observador.ObservadorElevador;
-import br.com.elevador.observador.ObservadorPainel;
 
-public class PainelComandos implements ObservadorElevador {
+public class PainelComandos {
     private final CentralComandos central;
-    private final ObservadorPainel observadorPainel;
-    private final PainelNotificador painelNotificador;
 
-    public PainelComandos(CentralComandos central,
-                          ObservadorPainel observadorPainel,
-                          PainelNotificador painelNotificador) {
+    public PainelComandos(CentralComandos central) {
         this.central = central;
-        this.observadorPainel = observadorPainel;
-        this.painelNotificador = painelNotificador;
     }
 
     public void escolherAndarDiretamente(Usuario usuario, int andar) {
@@ -33,15 +24,5 @@ public class PainelComandos implements ObservadorElevador {
 
     public void fecharPorta() {
         central.fecharPorta();
-    }
-
-    @Override
-    public void atualizarPainel(GaiolaElevador gaiola) {
-        observadorPainel.atualizarPainel(gaiola);
-        painelNotificador.atualizar(gaiola, central.getRequisicoes());
-    }
-
-    public PainelNotificador getPainelNotificador() {
-        return painelNotificador;
     }
 }

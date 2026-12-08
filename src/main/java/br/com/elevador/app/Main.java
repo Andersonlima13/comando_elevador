@@ -16,11 +16,12 @@ public class Main {
 
         GaiolaElevador gaiola = new CabineElevador(10);
         CentralComandos central = new CentralComandos(regras, gaiola);
-        PainelNotificador painelNotificador = new PainelNotificador();
+        PainelNotificador painelNotificador = new PainelNotificador(central);
         ObservadorPainel observadorPainel = new ObservadorPainel();
-        PainelComandos painelComandos = new PainelComandos(
-                central, observadorPainel, painelNotificador);
-        gaiola.adicionarObservador(painelComandos);
+        observadorPainel.adicionarSubscriber(painelNotificador);
+        gaiola.adicionarObservador(observadorPainel);
+
+        PainelComandos painelComandos = new PainelComandos(central);
 
         Usuario usuario1 = new Usuario(1, "Usuário 1");
         Usuario usuario2 = new Usuario(2, "Usuário 2");
@@ -41,8 +42,6 @@ public class Main {
 
         System.out.println("--- Fila restante ---");
         System.out.println(central.getRequisicoes());
-
-        painelComandos.atualizarPainel(gaiola);
-        System.out.println("Painel: " + painelComandos.getPainelNotificador());
+        System.out.println("Painel: " + painelNotificador);
     }
 }

@@ -2,11 +2,28 @@ package br.com.elevador.observador;
 
 import br.com.elevador.dominio.GaiolaElevador;
 import br.com.elevador.dominio.PortaElevador;
+import java.util.ArrayList;
+import java.util.List;
 
 public class ObservadorPainel implements ObservadorElevador {
+    private final List<ObservadorElevador> subscribers;
     private Integer ultimoAndar;
     private Object ultimoEstado;
     private PortaElevador ultimaPorta;
+
+    public ObservadorPainel() {
+        subscribers = new ArrayList<>();
+    }
+
+    public void adicionarSubscriber(ObservadorElevador subscriber) {
+        if (subscriber != null && !subscribers.contains(subscriber)) {
+            subscribers.add(subscriber);
+        }
+    }
+
+    public void removerSubscriber(ObservadorElevador subscriber) {
+        subscribers.remove(subscriber);
+    }
 
     @Override
     public void atualizarPainel(GaiolaElevador gaiola) {
@@ -25,6 +42,10 @@ public class ObservadorPainel implements ObservadorElevador {
         ultimoAndar = andarAtual;
         ultimoEstado = estadoAtual;
         ultimaPorta = portaAtual;
+
+        for (ObservadorElevador subscriber : new ArrayList<>(subscribers)) {
+            subscriber.atualizarPainel(gaiola);
+        }
     }
 
     public Integer getUltimoAndar() {
