@@ -3,6 +3,7 @@ package br.com.elevador.app;
 import br.com.elevador.apresentacao.PainelComandos;
 import br.com.elevador.apresentacao.PainelNotificador;
 import br.com.elevador.apresentacao.Usuario;
+import br.com.elevador.dominio.CabineElevador;
 import br.com.elevador.dominio.CentralComandos;
 import br.com.elevador.dominio.DirecaoElevador;
 import br.com.elevador.dominio.GaiolaElevador;
@@ -13,7 +14,7 @@ public class Main {
     public static void main(String[] args) {
         RegrasElevador regras = RegrasElevador.getInstance();
 
-        GaiolaElevador gaiola = new GaiolaElevador(10);
+        GaiolaElevador gaiola = new CabineElevador(10);
         CentralComandos central = new CentralComandos(regras, gaiola);
         PainelNotificador painelNotificador = new PainelNotificador();
         ObservadorPainel observadorPainel = new ObservadorPainel();

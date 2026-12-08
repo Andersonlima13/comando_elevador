@@ -9,18 +9,18 @@ import java.util.ArrayList;
 import java.util.List;
 
 
-public class GaiolaElevador implements EstadoElevador {
-    private final int quantidadePavimentos;
-    private int andarAtual;
-    private PortaElevador porta;
-    private EstadoElevador estadoAtual;
+public abstract class GaiolaElevador implements EstadoElevador {
+    protected final int quantidadePavimentos;
+    protected int andarAtual;
+    protected PortaElevador porta;
+    protected EstadoElevador estadoAtual;
 
-    private final ElevadorParado estadoParado;
-    private final ElevadorSubindo estadoSubindo;
-    private final ElevadorDescendo estadoDescendo;
+    protected final ElevadorParado estadoParado;
+    protected final ElevadorSubindo estadoSubindo;
+    protected final ElevadorDescendo estadoDescendo;
     private final List<ObservadorElevador> observadores;
 
-    public GaiolaElevador(Integer quantidadePavimentos) {
+    protected GaiolaElevador(Integer quantidadePavimentos) {
         RegrasElevador regras = RegrasElevador.getInstance();
         regras.validarQuantidadePavimentos(quantidadePavimentos);
 
