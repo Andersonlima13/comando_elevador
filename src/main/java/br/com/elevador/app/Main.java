@@ -12,14 +12,14 @@ public class Main {
     public static void main(String[] args) {
         RegrasElevador regras = RegrasElevador.getInstance();
 
-        CentralComandos central = new CentralComandos(regras, 10);
+        GaiolaElevador gaiola = new GaiolaElevador(10);
+        CentralComandos central = new CentralComandos(regras, gaiola);
         PainelComandos painelComandos = new PainelComandos(central);
         Usuario usuario1 = new Usuario(1, "Usuário 1");
         Usuario usuario2 = new Usuario(2, "Usuário 2");
 
         painelComandos.escolherAndarDiretamente(usuario1, 5);
 
-        GaiolaElevador gaiola = central.getGaiola();
         PainelNotificador painelNotificador = new PainelNotificador();
         gaiola.adicionarObservador(painelNotificador);
 
@@ -34,6 +34,18 @@ public class Main {
 
         try {
             painelComandos.escolherAndarDiretamente(usuario1, -1);
+        } catch (IllegalArgumentException erro) {
+            System.out.println("Erro esperado: " + erro.getMessage());
+        }
+
+        try {
+            new GaiolaElevador(null);
+        } catch (IllegalArgumentException erro) {
+            System.out.println("Erro esperado: " + erro.getMessage());
+        }
+
+        try {
+            new GaiolaElevador(0);
         } catch (IllegalArgumentException erro) {
             System.out.println("Erro esperado: " + erro.getMessage());
         }

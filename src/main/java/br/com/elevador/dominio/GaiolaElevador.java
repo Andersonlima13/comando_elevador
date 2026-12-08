@@ -19,11 +19,7 @@ public class GaiolaElevador implements EstadoElevador {
     private final ElevadorDescendo estadoDescendo;
     private final List<ObservadorElevador> observadores;
 
-    public GaiolaElevador() {
-        this(RegrasElevador.NUMERO_PAVIMENTOS_PADRAO);
-    }
-
-    public GaiolaElevador(int quantidadePavimentos) {
+    public GaiolaElevador(Integer quantidadePavimentos) {
         RegrasElevador regras = RegrasElevador.getInstance();
         regras.validarQuantidadePavimentos(quantidadePavimentos);
 

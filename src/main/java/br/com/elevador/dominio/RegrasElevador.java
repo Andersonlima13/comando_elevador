@@ -2,8 +2,6 @@ package br.com.elevador.dominio;
 
 public final class RegrasElevador {
     private static final RegrasElevador INSTANCE = new RegrasElevador();
-    public static final int NUMERO_PAVIMENTOS_PADRAO = 15;
-    public static final int ULTIMO_ANDAR = NUMERO_PAVIMENTOS_PADRAO - 1;
 
     private RegrasElevador() {
     }
@@ -32,7 +30,11 @@ public final class RegrasElevador {
         return true;
     }
 
-    public void validarQuantidadePavimentos(int quantidadePavimentos) {
+    public void validarQuantidadePavimentos(Integer quantidadePavimentos) {
+        if (quantidadePavimentos == null) {
+            throw new IllegalArgumentException(
+                    "Quantidade de pavimentos inválida: o número de pavimentos não pode ser nulo.");
+        }
         if (quantidadePavimentos <= 0) {
             throw new IllegalArgumentException(
                     "Quantidade de pavimentos inválida: informe um valor maior que zero.");

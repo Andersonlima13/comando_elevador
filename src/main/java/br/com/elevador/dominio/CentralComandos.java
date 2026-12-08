@@ -8,55 +8,26 @@ import java.util.List;
 
 public class CentralComandos implements RequisitarElevador {
     private final RegrasElevador regras;
-    private RequisitarElevador servicoReal;
+    private final RequisitarElevador servicoReal;
     private GaiolaElevador gaiola;
-    private final int quantidadePavimentos;
     private final List<RequisicaoElevador> requisicoes;
     private final List<String> historicoInteracoes;
 
-    public CentralComandos(RegrasElevador regras) {
-        this(regras, null, RegrasElevador.NUMERO_PAVIMENTOS_PADRAO);
-    }
-
-    public CentralComandos(RegrasElevador regras, int quantidadePavimentos) {
-        this(regras, null, quantidadePavimentos);
-    }
-
-    public CentralComandos(RegrasElevador regras, RequisitarElevador servicoReal) {
-        this(regras, servicoReal,
-                servicoReal instanceof GaiolaElevador
-                        ? ((GaiolaElevador) servicoReal).getQuantidadePavimentos()
-                        : RegrasElevador.NUMERO_PAVIMENTOS_PADRAO);
-    }
-
-    private CentralComandos(RegrasElevador regras, RequisitarElevador servicoReal,int quantidadePavimentos) {
+    public CentralComandos(RegrasElevador regras, GaiolaElevador gaiola) {
         if (regras == null) {
             throw new IllegalArgumentException("RegrasElevador não pode ser nula.");
         }
-        regras.validarQuantidadePavimentos(quantidadePavimentos);
-
-        this.regras = regras;
-        this.gaiola = servicoReal instanceof GaiolaElevador
-                ? (GaiolaElevador) servicoReal
-                : null;
-        this.servicoReal = this.gaiola != null
-                ? new RequisicaoElevador(this.gaiola)
-                : servicoReal;
-        this.quantidadePavimentos = quantidadePavimentos;
-        this.requisicoes = new ArrayList<>();
-        this.historicoInteracoes = new ArrayList<>();
-    }
-
-    private synchronized GaiolaElevador obterOuCriarGaiola() {
-        if (gaiola != null) {
-            return gaiola;
+        if (gaiola == null) {
+            throw new IllegalArgumentException("GaiolaElevador não pode ser nula.");
         }
 
-        GaiolaElevador novaGaiola = new GaiolaElevador(quantidadePavimentos);
-        this.gaiola = novaGaiola;
-        this.servicoReal = new RequisicaoElevador(novaGaiola);
-        historicoInteracoes.add("Cache miss: GaiolaElevador instanciada no proxy.");
-        return novaGaiola;
+        regras.validarQuantidadePavimentos(gaiola.getQuantidadePavimentos());
+
+        this.regras = regras;
+        this.gaiola = gaiola;
+        this.servicoReal = new RequisicaoElevador(gaiola);
+        this.requisicoes = new ArrayList<>();
+        this.historicoInteracoes = new ArrayList<>();
     }
 
     public boolean temGaiolaInstanciada() {
@@ -110,9 +81,6 @@ public class CentralComandos implements RequisitarElevador {
 
     private boolean registrarRequisicao(String nomeUsuario, int andar, DirecaoElevador direcao, String origem) {
         GaiolaElevador instancia = gaiola;
-        if (instancia == null) {
-            instancia = obterOuCriarGaiola();
-        }
 
         int ultimoAndar = instancia.getQuantidadePavimentos() - 1;
         if (!regras.validarAndar(andar, ultimoAndar)) {
