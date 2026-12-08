@@ -12,7 +12,7 @@ public class Main {
     public static void main(String[] args) {
         RegrasElevador regras = RegrasElevador.getInstance();
 
-        CentralComandos central = new CentralComandos(regras);
+        CentralComandos central = new CentralComandos(regras, 10);
         PainelComandos painelComandos = new PainelComandos(central);
         Usuario usuario1 = new Usuario(1, "Usuário 1");
         Usuario usuario2 = new Usuario(2, "Usuário 2");
@@ -25,6 +25,18 @@ public class Main {
 
         painelComandos.escolherAndarDiretamente(usuario2, 7);
         painelComandos.chamarElevador(usuario1, 6, DirecaoElevador.DESCENDO);
+
+        try {
+            painelComandos.escolherAndarDiretamente(usuario1, 10);
+        } catch (IllegalArgumentException erro) {
+            System.out.println("Erro esperado: " + erro.getMessage());
+        }
+
+        try {
+            painelComandos.escolherAndarDiretamente(usuario1, -1);
+        } catch (IllegalArgumentException erro) {
+            System.out.println("Erro esperado: " + erro.getMessage());
+        }
 
         System.out.println("Usuário ID: " + usuario1.getId());
         System.out.println("Usuário: " + usuario1.getNome());
