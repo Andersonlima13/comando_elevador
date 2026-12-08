@@ -4,27 +4,21 @@ import java.util.ArrayList;
 import java.util.List;
 
 
-// essa central de comandos inteira precisa ser refatorada
 
 public class CentralComandos implements RequisitarElevador {
     private final RegrasElevador regras;
     private final RequisitarElevador servicoReal;
-    private GaiolaElevador gaiola;
+    private final GaiolaElevador gaiola;
     private final List<RequisicaoElevador> requisicoes;
     private final List<String> historicoInteracoes;
 
     public CentralComandos(RegrasElevador regras, GaiolaElevador gaiola) {
-        if (regras == null) {
-            throw new IllegalArgumentException("RegrasElevador não pode ser nula.");
-        }
-        if (gaiola == null) {
-            throw new IllegalArgumentException("GaiolaElevador não pode ser nula.");
-        }
+        this.gaiola = gaiola;
 
         regras.validarQuantidadePavimentos(gaiola.getQuantidadePavimentos());
 
         this.regras = regras;
-        this.gaiola = gaiola;
+        
         this.servicoReal = new RequisicaoElevador(gaiola);
         this.requisicoes = new ArrayList<>();
         this.historicoInteracoes = new ArrayList<>();
@@ -111,6 +105,8 @@ public class CentralComandos implements RequisitarElevador {
         return false;
     }
 
+
+// refatorar esse metodo
     public synchronized void processarFilaPendente() {
         if (gaiola == null || servicoReal == null || requisicoes.isEmpty()) {
             return;
