@@ -1,10 +1,9 @@
 package br.com.elevador.dominio;
 
 public final class RegrasElevador {
-    public static final int NUMERO_PAVIMENTOS_PADRAO = 15;
-    public static final int ULTIMO_ANDAR = NUMERO_PAVIMENTOS_PADRAO;
-
     private static final RegrasElevador INSTANCE = new RegrasElevador();
+    public static final int NUMERO_PAVIMENTOS_PADRAO = 15;
+    public static final int ULTIMO_ANDAR = NUMERO_PAVIMENTOS_PADRAO - 1;
 
     private RegrasElevador() {
     }
@@ -14,24 +13,29 @@ public final class RegrasElevador {
     }
 
     public boolean validarAndar(int andar, int ultimoAndar) {
-        if (andar < 0 || andar > ULTIMO_ANDAR) {
+        if (andar < 0) {
             throw new IllegalArgumentException(
-                    "Andar inválido: " + andar + " no projeto existem andares de 0 até " + ULTIMO_ANDAR + ".");
+                    "Andar inválido: " + andar + ". Não é permitido requisitar andar negativo.");
         }
 
-        if (ultimoAndar >= 0 && andar > ultimoAndar) {
+        if (ultimoAndar < 0) {
             throw new IllegalArgumentException(
-                    "Andar inválido: " + andar + " excede o último andar desta gaiola: " + ultimoAndar + ".");
+                    "Quantidade de pavimentos inválida: a gaiola deve possuir pelo menos 1 andar.");
+        }
+
+        if (andar > ultimoAndar) {
+            throw new IllegalArgumentException(
+                    "Andar inválido: " + andar
+                            + " excede o último andar desta gaiola: " + ultimoAndar + ".");
         }
 
         return true;
     }
 
     public void validarQuantidadePavimentos(int quantidadePavimentos) {
-        if (quantidadePavimentos != NUMERO_PAVIMENTOS_PADRAO) {
+        if (quantidadePavimentos <= 0) {
             throw new IllegalArgumentException(
-                    "Quantidade de pavimentos inválida: toda gaiola deve possuir "
-                            + NUMERO_PAVIMENTOS_PADRAO + " pavimentos.");
+                    "Quantidade de pavimentos inválida: informe um valor maior que zero.");
         }
     }
 

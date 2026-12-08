@@ -1,15 +1,14 @@
 package br.com.elevador.dominio;
 
-import java.util.ArrayList;
-import java.util.List;
-
 import br.com.elevador.estado.ElevadorDescendo;
 import br.com.elevador.estado.ElevadorParado;
 import br.com.elevador.estado.ElevadorSubindo;
 import br.com.elevador.estado.EstadoElevador;
 import br.com.elevador.observador.ObservadorElevador;
+import java.util.ArrayList;
+import java.util.List;
 
-public class GaiolaElevador implements RequisitarElevador {
+public class GaiolaElevador implements EstadoElevador {
     private final int quantidadePavimentos;
     private int andarAtual;
     private PortaElevador porta;
@@ -21,22 +20,18 @@ public class GaiolaElevador implements RequisitarElevador {
     private final List<ObservadorElevador> observadores;
 
     public GaiolaElevador() {
-        this(RegrasElevador.NUMERO_PAVIMENTOS_PADRAO, 0, true);
+        this(RegrasElevador.NUMERO_PAVIMENTOS_PADRAO);
     }
 
     public GaiolaElevador(int quantidadePavimentos) {
-        this(quantidadePavimentos, 0, true);
-    }
-
-    public GaiolaElevador(int quantidadePavimentos, int andarInicial, boolean portaInicialAberta) {
         RegrasElevador regras = RegrasElevador.getInstance();
         regras.validarQuantidadePavimentos(quantidadePavimentos);
 
-        this.quantidadePavimentos = RegrasElevador.NUMERO_PAVIMENTOS_PADRAO + 1;
-        regras.validarAndar(andarInicial, this.quantidadePavimentos - 1);
+        this.quantidadePavimentos = quantidadePavimentos;
+        regras.validarAndar(0, this.quantidadePavimentos - 1);
 
-        this.andarAtual = andarInicial;
-        this.porta = portaInicialAberta ? PortaElevador.ABERTA : PortaElevador.FECHADA;
+        this.andarAtual = 0;
+        this.porta = PortaElevador.ABERTA;
         this.estadoParado = new ElevadorParado();
         this.estadoSubindo = new ElevadorSubindo();
         this.estadoDescendo = new ElevadorDescendo();
@@ -53,81 +48,45 @@ public class GaiolaElevador implements RequisitarElevador {
     }
 
     @Override
-    public void abrirPorta() {
-        if (estadoAtual == estadoSubindo || estadoAtual == estadoDescendo) {
-            return;
+    public void subir(GaiolaElevador gaiola) {
+        if (gaiola != this) {
+            throw new IllegalArgumentException("A ação deve ser executada pela própria gaiola.");
         }
-        porta = PortaElevador.ABERTA;
+        if (andarAtual >= quantidadePavimentos - 1) {
+            throw new IllegalStateException("O elevador já está no último andar.");
+        }
+        mudarEstado(estadoSubindo);
+    }
+
+    @Override
+    public void descer(GaiolaElevador gaiola) {
+        if (gaiola != this) {
+            throw new IllegalArgumentException("A ação deve ser executada pela própria gaiola.");
+        }
+        if (andarAtual <= 0) {
+            throw new IllegalStateException("O elevador já está no térreo.");
+        }
+        mudarEstado(estadoDescendo);
+    }
+
+    @Override
+    public void estadoAtual(GaiolaElevador gaiola) {
+        if (gaiola != this) {
+            throw new IllegalArgumentException("A ação deve ser executada pela própria gaiola.");
+        }
         notificarObservadores();
     }
 
-    @Override
-    public void fecharPorta() {
-        porta = PortaElevador.FECHADA;
+    public void setPorta(PortaElevador novaPorta) {
+        if (novaPorta == null) {
+            throw new IllegalArgumentException("Porta não pode ser nula.");
+        }
+        if ((estadoAtual == estadoSubindo || estadoAtual == estadoDescendo)
+                && novaPorta == PortaElevador.ABERTA) {
+            return;
+        }
+        porta = novaPorta;
         notificarObservadores();
-    }
-
-    @Override
-    public void requisitarElevador(int andar) {
-        if (!RegrasElevador.getInstance().validarAndar(andar, quantidadePavimentos - 1)) {
-            return;
-        }
-
-        if (andar == andarAtual) {
-            mudarEstado(estadoParado);
-            abrirPorta();
-            return;
-        }
-
-        fecharPorta();
-
-        if (andar > andarAtual) {
-            mudarEstado(estadoSubindo);
-            while (andarAtual < andar) {
-                andarAtual++;
-                notificarObservadores();
-            }
-        } else {
-            mudarEstado(estadoDescendo);
-            while (andarAtual > andar) {
-                andarAtual--;
-                notificarObservadores();
-            }
-        }
-
-        mudarEstado(estadoParado);
-        abrirPorta();
-    }
-
-    @Override
-    public void chamarElevador(int andar, DirecaoElevador direcao) {
-        if (!RegrasElevador.getInstance().validarAndar(andar, quantidadePavimentos - 1)) {
-            return;
-        }
-
-        if (direcao == DirecaoElevador.SUBINDO && andar >= andarAtual) {
-            mudarEstado(estadoSubindo);
-        } else if (direcao == DirecaoElevador.DESCENDO && andar <= andarAtual) {
-            mudarEstado(estadoDescendo);
-        } else {
-            mudarEstado(estadoParado);
-            abrirPorta();
-            return;
-        }
-
-        requisitarElevador(andar);
-    }
-
-    public void subir() {
-        if (estadoAtual != null) {
-            estadoAtual.subir(this);
-        }
-    }
-
-    public void descer() {
-        if (estadoAtual != null) {
-            estadoAtual.descer(this);
-        }
     }
 
     public void setAndarAtual(int andar) {
