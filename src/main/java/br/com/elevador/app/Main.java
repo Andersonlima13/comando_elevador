@@ -6,6 +6,7 @@ import br.com.elevador.apresentacao.Usuario;
 import br.com.elevador.dominio.CentralComandos;
 import br.com.elevador.dominio.GaiolaElevador;
 import br.com.elevador.dominio.RegrasElevador;
+import br.com.elevador.dominio.DirecaoElevador;
 
 public class Main {
     public static void main(String[] args) {
@@ -19,10 +20,10 @@ public class Main {
         PainelComandos painelComandos = new PainelComandos(central);
         Usuario usuario = new Usuario(1, "Usuário 1");
 
-        painelComandos.chamarParaSubir(0);
-        painelComandos.requisitarElevador(5);
+        painelComandos.chamarElevador(0, DirecaoElevador.SUBINDO);
+        painelComandos.escolherAndarDiretamente(5);
         painelComandos.escolherAndarDiretamente(7);
-        painelComandos.chamarParaDescer(8);
+        painelComandos.chamarElevador(8, DirecaoElevador.DESCENDO);
 
         System.out.println("Usuário ID: " + usuario.getId());
         System.out.println("Usuário: " + usuario.getNome());

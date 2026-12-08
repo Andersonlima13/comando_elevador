@@ -99,6 +99,20 @@ public class GaiolaElevador implements RequisitarElevador {
 
     @Override
     public void chamarElevador(int andar, DirecaoElevador direcao) {
+        if (!RegrasElevador.getInstance().validarAndar(andar, quantidadePavimentos - 1)) {
+            return;
+        }
+
+        if (direcao == DirecaoElevador.SUBINDO && andar >= andarAtual) {
+            mudarEstado(estadoSubindo);
+        } else if (direcao == DirecaoElevador.DESCENDO && andar <= andarAtual) {
+            mudarEstado(estadoDescendo);
+        } else {
+            mudarEstado(estadoParado);
+            abrirPorta();
+            return;
+        }
+
         requisitarElevador(andar);
     }
 
