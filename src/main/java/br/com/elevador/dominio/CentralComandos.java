@@ -214,7 +214,6 @@ public class CentralComandos implements RequisitarElevador {
         historicoInteracoes.add("Requisição " + requisicao.getId()
                 + " registrada para " + requisicao.getNomeUsuario()
                 + " no andar " + requisicao.getAndarDesejado() + ".");
-        processarFilaPendente();
         return true;
     }
 
@@ -230,5 +229,20 @@ public class CentralComandos implements RequisitarElevador {
         historicoInteracoes.add("Cache miss: CabineElevador instanciada com "
                 + quantidadePavimentos + " pavimentos.");
         return novaGaiola;
+    }
+
+    public synchronized void atenderRequisicaoElevador(RequisicaoElevador requisicao) {
+        if (requisicao == null || servicoReal == null) {
+            return;
+        }
+
+        if (requisicao.getDirecao() == DirecaoElevador.PARADO) {
+            servicoReal.requisitarElevador(requisicao.getAndarDesejado());
+        } else {
+            servicoReal.chamarElevador(requisicao.getAndarDesejado(),
+                    requisicao.getDirecao());
+        }
+        requisicoes.remove(requisicao);
+        historicoInteracoes.add("Solicitação atendida: " + requisicao + ".");
     }
 }

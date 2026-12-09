@@ -3,6 +3,8 @@ package br.com.elevador.apresentacao;
 import br.com.elevador.dominio.CentralComandos;
 import br.com.elevador.dominio.DirecaoElevador;
 import br.com.elevador.dominio.GaiolaElevador;
+import br.com.elevador.dominio.OperacaoElevador;
+import br.com.elevador.dominio.RegrasElevador;
 import br.com.elevador.dominio.RequisicaoElevador;
 import java.util.ArrayList;
 import java.util.List;
@@ -11,6 +13,7 @@ public class PainelComandos {
     private final CentralComandos central;
     private final PainelNotificador painelNotificador;
     private final List<RequisicaoElevador> requisicoes;
+    private final OperacaoElevador operacaoElevador;
 
     public PainelComandos(CentralComandos central, PainelNotificador painelNotificador) {
         this(central, painelNotificador, null);
@@ -26,6 +29,7 @@ public class PainelComandos {
         this.central = central;
         this.painelNotificador = painelNotificador;
         this.requisicoes = new ArrayList<>();
+        this.operacaoElevador = new OperacaoElevador(RegrasElevador.getInstance());
         if (andarAtual != null) {
             painelNotificador.atualizarAndarAtual(andarAtual);
         }
@@ -50,6 +54,7 @@ public class PainelComandos {
 
         if (central.registrarRequisicaoElevador(requisicao)) {
             requisicoes.add(requisicao);
+            processarFilaPrioritaria();
         }
     }
 
@@ -74,6 +79,7 @@ public class PainelComandos {
 
         if (central.registrarRequisicaoElevador(requisicao)) {
             requisicoes.add(requisicao);
+            processarFilaPrioritaria();
         }
     }
 
@@ -107,5 +113,23 @@ public class PainelComandos {
 
     public PainelNotificador getPainelNotificador() {
         return painelNotificador;
+    }
+
+    public synchronized void processarFilaPrioritaria() {
+        GaiolaElevador gaiola = central.garantirGaiolaInstanciada();
+        DirecaoElevador sentido = DirecaoElevador.PARADO;
+        if (gaiola.getEstadoAtual() == gaiola.getEstadoSubindo()) {
+            sentido = DirecaoElevador.SUBINDO;
+        } else if (gaiola.getEstadoAtual() == gaiola.getEstadoDescendo()) {
+            sentido = DirecaoElevador.DESCENDO;
+        }
+
+        List<RequisicaoElevador> ordem = operacaoElevador.calcularOrdemPrioritaria(
+                requisicoes, gaiola.getAndarAtual(), sentido);
+
+        for (RequisicaoElevador requisicao : ordem) {
+            central.atenderRequisicaoElevador(requisicao);
+            requisicoes.remove(requisicao);
+        }
     }
 }

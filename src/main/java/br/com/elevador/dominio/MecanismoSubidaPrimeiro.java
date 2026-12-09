@@ -26,27 +26,27 @@ public class MecanismoSubidaPrimeiro implements MecanismoElevador {
         }
 
         if (sentidoAtual == DirecaoElevador.SUBINDO) {
-            RequisicaoElevador maiorAbaixo = null;
+            RequisicaoElevador maisProximoAcima = null;
             for (RequisicaoElevador requisicao : requisicoes) {
-                if (requisicao != null && requisicao.getAndar() < andarAtual
-                        && (maiorAbaixo == null
-                        || requisicao.getAndar() > maiorAbaixo.getAndar())) {
-                    maiorAbaixo = requisicao;
+                if (requisicao != null && requisicao.getAndar() >= andarAtual
+                        && (maisProximoAcima == null
+                        || requisicao.getAndar() < maisProximoAcima.getAndar())) {
+                    maisProximoAcima = requisicao;
                 }
             }
-            return maiorAbaixo;
+            return maisProximoAcima;
         }
 
         if (sentidoAtual == DirecaoElevador.DESCENDO) {
-            RequisicaoElevador menorAcima = null;
+            RequisicaoElevador maisProximoAbaixo = null;
             for (RequisicaoElevador requisicao : requisicoes) {
-                if (requisicao != null && requisicao.getAndar() > andarAtual
-                        && (menorAcima == null
-                        || requisicao.getAndar() < menorAcima.getAndar())) {
-                    menorAcima = requisicao;
+                if (requisicao != null && requisicao.getAndar() <= andarAtual
+                        && (maisProximoAbaixo == null
+                        || requisicao.getAndar() > maisProximoAbaixo.getAndar())) {
+                    maisProximoAbaixo = requisicao;
                 }
             }
-            return menorAcima;
+            return maisProximoAbaixo;
         }
 
         RequisicaoElevador proxima = null;
