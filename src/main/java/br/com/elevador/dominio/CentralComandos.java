@@ -7,18 +7,38 @@ import java.util.List;
 
 public class CentralComandos implements RequisitarElevador {
     private final RegrasElevador regras;
-    private final RequisitarElevador servicoReal;
-    private final GaiolaElevador gaiola;
+    private RequisitarElevador servicoReal;
+    private GaiolaElevador gaiola;
+    private final Integer quantidadePavimentos;
     private final List<RequisicaoElevador> requisicoes;
     private final List<String> historicoInteracoes;
 
-    public CentralComandos(RegrasElevador regras, GaiolaElevador gaiola) {
-        this.gaiola = gaiola;
-
-        regras.validarQuantidadePavimentos(gaiola.getQuantidadePavimentos());
+    public CentralComandos(RegrasElevador regras, Integer quantidadePavimentos) {
+        if (regras == null) {
+            throw new IllegalArgumentException("RegrasElevador não pode ser nula.");
+        }
+        regras.validarQuantidadePavimentos(quantidadePavimentos);
 
         this.regras = regras;
-        
+        this.quantidadePavimentos = quantidadePavimentos;
+        this.gaiola = null;
+        this.servicoReal = null;
+        this.requisicoes = new ArrayList<>();
+        this.historicoInteracoes = new ArrayList<>();
+    }
+
+    public CentralComandos(RegrasElevador regras, GaiolaElevador gaiola) {
+        if (regras == null) {
+            throw new IllegalArgumentException("RegrasElevador não pode ser nula.");
+        }
+        if (gaiola == null) {
+            throw new IllegalArgumentException("GaiolaElevador não pode ser nula.");
+        }
+
+        regras.validarQuantidadePavimentos(gaiola.getQuantidadePavimentos());
+        this.regras = regras;
+        this.gaiola = gaiola;
+        this.quantidadePavimentos = gaiola.getQuantidadePavimentos();
         this.servicoReal = new ServicoElevador(gaiola);
         this.requisicoes = new ArrayList<>();
         this.historicoInteracoes = new ArrayList<>();
@@ -34,6 +54,7 @@ public class CentralComandos implements RequisitarElevador {
     }
 
     public synchronized void requisitarElevador(String nomeUsuario, int andar) {
+        garantirGaiolaInstanciada();
         registrarEscolhaDireta(nomeUsuario, andar);
         processarFilaPendente();
     }
@@ -45,6 +66,7 @@ public class CentralComandos implements RequisitarElevador {
 
     public synchronized void chamarElevador(String nomeUsuario, int andar,
                                               DirecaoElevador direcao) {
+        garantirGaiolaInstanciada();
         registrarChamadaExterna(nomeUsuario, andar, direcao);
         processarFilaPendente();
     }
@@ -74,8 +96,7 @@ public class CentralComandos implements RequisitarElevador {
     }
 
     private boolean registrarRequisicao(String nomeUsuario, int andar, DirecaoElevador direcao, String origem) {
-        GaiolaElevador instancia = gaiola;
-
+        GaiolaElevador instancia = garantirGaiolaInstanciada();
         int ultimoAndar = instancia.getQuantidadePavimentos() - 1;
         if (!regras.validarAndar(andar, ultimoAndar)) {
             historicoInteracoes.add(origem + ": andar " + andar
@@ -109,7 +130,11 @@ public class CentralComandos implements RequisitarElevador {
 
 // refatorar esse metodo
     public synchronized void processarFilaPendente() {
-        if (gaiola == null || servicoReal == null || requisicoes.isEmpty()) {
+        if (requisicoes.isEmpty()) {
+            return;
+        }
+        garantirGaiolaInstanciada();
+        if (gaiola == null || servicoReal == null) {
             return;
         }
 
@@ -191,5 +216,19 @@ public class CentralComandos implements RequisitarElevador {
                 + " no andar " + requisicao.getAndarDesejado() + ".");
         processarFilaPendente();
         return true;
+    }
+
+    public synchronized GaiolaElevador garantirGaiolaInstanciada() {
+        if (gaiola != null) {
+            return gaiola;
+        }
+
+        regras.validarQuantidadePavimentos(quantidadePavimentos);
+        GaiolaElevador novaGaiola = new CabineElevador(quantidadePavimentos);
+        this.gaiola = novaGaiola;
+        this.servicoReal = new ServicoElevador(novaGaiola);
+        historicoInteracoes.add("Cache miss: CabineElevador instanciada com "
+                + quantidadePavimentos + " pavimentos.");
+        return novaGaiola;
     }
 }

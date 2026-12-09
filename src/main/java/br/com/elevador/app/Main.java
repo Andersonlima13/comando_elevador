@@ -3,7 +3,6 @@ package br.com.elevador.app;
 import br.com.elevador.apresentacao.PainelComandos;
 import br.com.elevador.apresentacao.PainelNotificador;
 import br.com.elevador.apresentacao.Usuario;
-import br.com.elevador.dominio.CabineElevador;
 import br.com.elevador.dominio.CentralComandos;
 import br.com.elevador.dominio.DirecaoElevador;
 import br.com.elevador.dominio.GaiolaElevador;
@@ -14,12 +13,10 @@ public class Main {
     public static void main(String[] args) {
         RegrasElevador regras = RegrasElevador.getInstance();
 
-        GaiolaElevador gaiola = new CabineElevador(10);
-        CentralComandos central = new CentralComandos(regras, gaiola);
+        CentralComandos central = new CentralComandos(regras, 10);
         PainelNotificador painelNotificador = new PainelNotificador(central);
         ObservadorPainel observadorPainel = new ObservadorPainel();
         observadorPainel.adicionarSubscriber(painelNotificador);
-        gaiola.adicionarObservador(observadorPainel);
 
         PainelComandos painelComandos = new PainelComandos(central, painelNotificador);
 
@@ -27,6 +24,10 @@ public class Main {
         Usuario usuario2 = new Usuario(2, "Usuário 2", 0);
 
         painelComandos.escolherAndarDiretamente(usuario2, 7);
+        GaiolaElevador gaiola = central.getGaiola();
+        if (gaiola != null) {
+            gaiola.adicionarObservador(observadorPainel);
+        }
         painelComandos.chamarElevador(usuario1, 6, DirecaoElevador.DESCENDO);
 
         System.out.println("Usuário ID: " + usuario1.getId());

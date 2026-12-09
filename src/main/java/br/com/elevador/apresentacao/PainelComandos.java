@@ -2,6 +2,7 @@ package br.com.elevador.apresentacao;
 
 import br.com.elevador.dominio.CentralComandos;
 import br.com.elevador.dominio.DirecaoElevador;
+import br.com.elevador.dominio.GaiolaElevador;
 import br.com.elevador.dominio.RequisicaoElevador;
 import java.util.ArrayList;
 import java.util.List;
@@ -39,8 +40,9 @@ public class PainelComandos {
     public void escolherAndarDiretamente(Usuario usuario,
                                          int andarAtual,
                                          int andarDesejado) {
+        GaiolaElevador cabine = central.garantirGaiolaInstanciada();
         RequisicaoElevador requisicao = new RequisicaoElevador(
-                central.getGaiola(),
+                cabine,
                 usuario == null ? null : usuario.getNome(),
                 andarAtual,
                 andarDesejado,
@@ -62,8 +64,9 @@ public class PainelComandos {
                                int andarAtual,
                                int andarDesejado,
                                DirecaoElevador direcao) {
+        GaiolaElevador cabine = central.garantirGaiolaInstanciada();
         RequisicaoElevador requisicao = new RequisicaoElevador(
-                central.getGaiola(),
+                cabine,
                 usuario == null ? null : usuario.getNome(),
                 andarAtual,
                 andarDesejado,
