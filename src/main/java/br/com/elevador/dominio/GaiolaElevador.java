@@ -27,8 +27,8 @@ public abstract class GaiolaElevador implements EstadoElevador {
         RegrasElevador regras = RegrasElevador.getInstance();
         regras.validarQuantidadePavimentos(quantidadePavimentos);
 
-        this.quantidadePavimentos = quantidadePavimentos;
-        regras.validarAndar(0, this.quantidadePavimentos - 1);
+        this.quantidadePavimentos = quantidadePavimentos + 1;
+        regras.validarAndar(0, quantidadePavimentos);
 
         this.andarAtual = 0;
         this.porta = PortaElevador.ABERTA;
@@ -42,6 +42,9 @@ public abstract class GaiolaElevador implements EstadoElevador {
     public void mudarEstado(EstadoElevador novoEstado) {
         if (novoEstado == null) {
             throw new IllegalArgumentException("O novo estado não pode ser nulo.");
+        }
+        if(estadoAtual.getClass() == novoEstado.getClass()){
+            return;
         }
         this.estadoAtual = novoEstado;
         notificarObservadores();
@@ -85,12 +88,18 @@ public abstract class GaiolaElevador implements EstadoElevador {
                 && novaPorta == PortaElevador.ABERTA) {
             return;
         }
+        if (porta == novaPorta) {
+            return;
+        }
         porta = novaPorta;
         notificarObservadores();
     }
 
     public void setAndarAtual(int andar) {
         if (!RegrasElevador.getInstance().validarAndar(andar, quantidadePavimentos - 1)) {
+            return;
+        }
+        if (andarAtual == andar) {
             return;
         }
         andarAtual = andar;

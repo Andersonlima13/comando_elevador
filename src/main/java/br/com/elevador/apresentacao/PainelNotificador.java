@@ -16,6 +16,7 @@ public class PainelNotificador implements ObservadorElevador {
     private String portaAtual;
     private String direcaoMovimento;
     private List<RequisicaoElevador> fila;
+    private boolean imprimirAlteracoes;
 
     public PainelNotificador() {
         this(null);
@@ -45,6 +46,13 @@ public class PainelNotificador implements ObservadorElevador {
         fila = central == null
                 ? new ArrayList<>()
                 : central.getRequisicoes();
+
+        if (imprimirAlteracoes) {
+            System.out.println("Atualização: andar=" + andarAtual
+                    + ", estado=" + estadoAtual
+                    + ", porta=" + portaAtual
+                    + ", direcao=" + direcaoMovimento);
+        }
     }
 
     public void atualizarAndarAtual(Integer andarAtual) {
@@ -71,6 +79,10 @@ public class PainelNotificador implements ObservadorElevador {
 
     public List<RequisicaoElevador> getFila() {
         return new ArrayList<>(fila);
+    }
+
+    public void configurarImpressaoAlteracoes(boolean habilitar) {
+        this.imprimirAlteracoes = habilitar;
     }
 
     @Override

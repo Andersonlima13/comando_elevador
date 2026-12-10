@@ -236,13 +236,14 @@ public class CentralComandos implements RequisitarElevador {
             return;
         }
 
+        requisicoes.remove(requisicao);
+
         if (requisicao.getDirecao() == DirecaoElevador.PARADO) {
             servicoReal.requisitarElevador(requisicao.getAndarDesejado());
         } else {
             servicoReal.chamarElevador(requisicao.getAndarDesejado(),
                     requisicao.getDirecao());
         }
-        requisicoes.remove(requisicao);
         historicoInteracoes.add("Solicitação atendida: " + requisicao + ".");
     }
 }
